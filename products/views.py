@@ -1,7 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.http.response import JsonResponse
 from .models import Product
 from django.http.response import Http404
 from django.urls import reverse
+from django.http.request import HttpRequest
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 # Create your views here.
 
 temp_data = [
@@ -16,16 +19,28 @@ temp_data = [
     {"id": 9, "name": "Ruler", "price": 2.45, "stock": 60},
 
 ]
-def product_list(request):
-    # data = Product.objects.all()
 
-    url = reverse("product_details", kwargs={"pk":7})
+@require_http_methods(["GET", "POST"])
+def product_list(request: HttpRequest):
+    if request.POST:
+        # TODO: add a temp data to the temp_data list
+        # but this data should be coming from POST JSON body.
+        return
+    data = []
+    max_price: str = request.GET.get("max_price")
 
-    print(url)
+    if max_price:
+        data = [
+            product
+            for product in temp_data
+            if product["price"] <= float(max_price)
+        ]
+    else:
+        data = temp_data
     return render(
         request,
         "products/product_list.html",
-        {"products": temp_data}
+        {"products": data}
     )
 
 def product_details(request, pk):
@@ -36,9 +51,32 @@ def product_details(request, pk):
             break
 
     if not data:
-        return Http404(f"Product with {pk} does not exist.")
+        return redirect("products:list")
     return render(
             request,
             "products/product_details.html",
             {"data": data}
         )
+
+
+def product_json(request, pk):
+    data = {}
+
+    for t in temp_data:
+        if t["id"] == pk:
+            data = t
+            break
+
+    if not data:
+        return JsonResponse(
+            {
+                "error": f"Product with ID '{pk}' is not exist",
+                "status code": 404
+            })
+    return JsonResponse({
+        "id": data["id"],
+        "name": data["name"],
+        "price": data["price"],
+        "stock": data["stock"],
+
+    })
