@@ -5,6 +5,7 @@ from django.http.response import Http404
 from django.urls import reverse
 from django.http.request import HttpRequest
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
+import json
 # Create your views here.
 
 temp_data = [
@@ -19,13 +20,28 @@ temp_data = [
     {"id": 9, "name": "Ruler", "price": 2.45, "stock": 60},
 
 ]
+from django.views.decorators.csrf import csrf_exempt
 
+@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def product_list(request: HttpRequest):
-    if request.POST:
+    if request.method == "POST":
         # TODO: add a temp data to the temp_data list
         # but this data should be coming from POST JSON body.
-        return
+        body = json.loads(request.body)
+        last_data = temp_data[-1]
+
+        temp_data.append({
+            "id": last_data["id"] + 1,
+            "name": body["name"],
+            "price": body["price"],
+            "stock": body["stock"]
+            })
+        return JsonResponse(
+        {
+            "message": f"Product added successfully",
+            "status code": 201
+        })
     data = []
     max_price: str = request.GET.get("max_price")
 
@@ -51,7 +67,7 @@ def product_details(request, pk):
             break
 
     if not data:
-        return redirect("products:list")
+        raise Http404(f"Product with ID {pk} is not found")
     return render(
             request,
             "products/product_details.html",
@@ -80,3 +96,21 @@ def product_json(request, pk):
         "stock": data["stock"],
 
     })
+
+def search_product(request):
+    search_name = request.GET.get("q")
+    # data = {}
+    for t in temp_data:
+        if t["name"] == search_name:
+            return render(
+                request,
+                "products/product_details.html",
+                {"data": t}
+            )
+
+    # return render(
+    #     request,
+    #     "products/product_details.html",
+    #     {"data": data}
+    # )
+
