@@ -1,6 +1,6 @@
 from django.db import models
 from django.conf import settings
-from accounts.models import Account
+# from accounts.models import Account
 from products.models import Product
 # Create your models here.
 
@@ -25,8 +25,8 @@ class Order(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # def __str__(self):
-    #     return self.name
+    def __str__(self):
+        return f"Order #{self.pk} ({self.status})"
 
 class OrderItem(models.Model):
     order = models.ForeignKey(
@@ -43,5 +43,5 @@ class OrderItem(models.Model):
     def line_total(self):
         return self.product.price * self.quantity
 
-    # def __str__(self):
-    #     return self.name
+    def __str__(self):
+        return f"Order #{self.order.pk} {self.product.name}"

@@ -24,8 +24,12 @@ SECRET_KEY = 'django-insecure-!pj_@9yqwvy@x21)n)!)s-m#p6c0roen3dx3nn=0kj(&l+^w9b
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
+# DEBUG = False
+
 
 ALLOWED_HOSTS = []
+# ALLOWED_HOSTS = ["*"]
+
 
 
 # Application definition
@@ -57,7 +61,9 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # 'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
+
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -78,7 +84,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "shopeasy",
+        "NAME": "shopeasy_django",
         "USER": "shop_user",
         "PASSWORD": "Ankit@123",
         "HOST": "localhost",
