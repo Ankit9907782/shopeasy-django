@@ -7,4 +7,5 @@ urlpatterns = [
     path("<int:pk>/", views.product_details, name="details"),
     path("api/<int:pk>/", views.product_json, name="json"),
     path("search/", views.search_product, name="search"),
+    path("csrf/", views.get_csrf_token),
 ]

@@ -20,9 +20,18 @@ temp_data = [
     {"id": 9, "name": "Ruler", "price": 2.45, "stock": 60},
 
 ]
-from django.views.decorators.csrf import csrf_exempt
+# from django.views.decorators.csrf import csrf_exempt
 
-@csrf_exempt
+# @csrf_exempt
+
+from django.views.decorators.csrf import ensure_csrf_cookie
+
+@ensure_csrf_cookie
+def get_csrf_token(request):
+    return JsonResponse({
+        "message": "CSRF cookie set"
+    })
+
 @require_http_methods(["GET", "POST"])
 def product_list(request: HttpRequest):
     if request.method == "POST":
@@ -60,18 +69,24 @@ def product_list(request: HttpRequest):
     )
 
 def product_details(request, pk):
-    data = {}
-    for t in temp_data:
-        if t["id"] == pk:
-            data = t
-            break
+    try:
+        qs = Product.objects.get(pk = pk)
+    except Product.DoesNotExist:
+        raise Http404("Page not found")
+    # data = {}
+    # for t in temp_data:
+    #     if t["id"] == pk:
+    #         data = t
+    #         break
 
-    if not data:
-        raise Http404(f"Product with ID {pk} is not found")
+    # if not data:
+    #     raise Http404(f"Product with ID {pk} is not found")
     return render(
             request,
             "products/product_details.html",
-            {"data": data}
+            # {"data": data}
+            {"data": qs}
+
         )
 
 
